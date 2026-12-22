@@ -6,7 +6,7 @@ Ontario 511 gives this data for free, but only with a developer key and only ten
 
 **https://cnghockey.github.io/road-data/ontario.json**
 
-The job is set to run every 10 minutes. GitHub can start it late, so `fetched` in the file says when the data was read (Unix time, in seconds). Treat an incident in an old copy as over.
+The job runs about every 10 minutes. A run can be late, so `fetched` in the file says when the data was read (Unix time, in seconds). Treat an incident in an old copy as over.
 
 The events have the fields of the [Ontario 511 events API](https://511on.ca/developers/doc), without the ones that are empty or that a map does not need. Three things its documentation does not say:
 

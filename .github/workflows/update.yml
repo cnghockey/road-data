@@ -1,8 +1,10 @@
 name: update
 
+# Each run starts the next one 10 minutes later (the job "next"). GitHub's own timer can be hours
+# late, so it is only the backup that starts the chain again if it ever breaks.
 on:
   schedule:
-    - cron: "4-59/10 * * * *"
+    - cron: "17,47 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -38,8 +40,20 @@ jobs:
       - uses: actions/deploy-pages@v5
         id: pages
         if: hashFiles('out/ontario.json') != ''
+
+  next:
+    needs: update
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: wait-10-minutes # its wait timer holds this job, with no machine in use
+    steps:
       # GitHub stops a schedule after 60 days with no commit, unless it is enabled again.
       - name: Keep the schedule on
         run: gh workflow enable update.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Start the next run
+        run: gh workflow run update.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
           GH_TOKEN: ${{ github.token }}
