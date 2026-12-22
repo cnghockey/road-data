@@ -1,0 +1,45 @@
+name: update
+
+on:
+  schedule:
+    - cron: "4-59/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read Ontario 511
+        run: python3 update.py
+        env:
+          ONTARIO_511_KEY: ${{ secrets.ONTARIO_511_KEY }}
+      - uses: actions/upload-pages-artifact@v5
+        if: hashFiles('out/ontario.json') != ''
+        with:
+          path: out
+          retention-days: 1
+      - uses: actions/deploy-pages@v5
+        id: pages
+        if: hashFiles('out/ontario.json') != ''
+      # GitHub stops a schedule after 60 days with no commit, unless it is enabled again.
+      - name: Keep the schedule on
+        run: gh workflow enable update.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
